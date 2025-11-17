@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clock & Stopwatch App</title>
+
+<style>
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #ff7eb3, #6a00ff);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-container {
+    width: 360px;
+    background: rgba(255,255,255,0.10);
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 25px;
+    box-shadow: 0 0 25px rgba(255,255,255,0.3);
+    text-align: center;
+  }
+
+  h1 {
+    color: white;
+    text-shadow: 0 0 5px black;
+    margin-bottom: 20px;
+  }
+
+  /* ANALOG CLOCK */
+  .clock-container {
+    margin: 0 auto;
+    width: 230px;
+    height: 230px;
+    border: 6px solid white;
+    border-radius: 50%;
+    position: relative;
+    background: rgba(255,255,255,0.2);
+    box-shadow: inset 0 0 20px rgba(255,255,255,0.3);
+  }
+
+  .hand {
+    position: absolute;
+    width: 50%;
+    height: 4px;
+    background: white;
+    top: 50%;
+    left: 50%;
+    transform-origin: left;
+    transform: rotate(90deg);
+  }
+
+  .hour { height: 6px; background: #00f7ff; width: 30%; }
+  .minute { background: #7aff00; width: 40%; }
+  .second { background: #ff006f; width: 45%; }
+
+  .center-dot {
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* STOPWATCH */
+  .stopwatch {
+    margin-top: 30px;
+    background: rgba(0,0,0,0.2);
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  #sw-display {
+    font-size: 40px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 8px black;
+    margin-bottom: 15px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    margin: 5px;
+    font-size: 17px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    color: white;
+  }
+
+  .start { background: #00d084; }
+  .stop { background: #ff2929; }
+  .reset { background: #007bff; }
+  .lap { background: #ffa600; }
+
+  .laps {
+    margin-top: 20px;
+    max-height: 150px;
+    overflow-y: auto;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  .lap-item {
+    background: rgba(0,0,0,0.2);
+    color: white;
+    padding: 6px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    text-align: left;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <h1>Clock & Stopwatch</h1>
+
+  <!-- ANALOG CLOCK -->
+  <div class="clock-container">
+    <div class="hand hour" id="hour-hand"></div>
+    <div class="hand minute" id="minute-hand"></div>
+    <div class="hand second" id="second-hand"></div>
+    <div class="center-dot"></div>
+  </div>
+
+  <!-- STOPWATCH -->
+  <div class="stopwatch">
+    <div id="sw-display">00:00:00</div>
+
+    <button class="btn start" onclick="startSW()">Start</button>
+    <button class="btn stop" onclick="stopSW()">Stop</button>
+    <button class="btn reset" onclick="resetSW()">Reset</button>
+    <button class="btn lap" onclick="lapSW()">Lap</button>
+
+    <div class="laps" id="lap-list"></div>
+  </div>
+
+</div>
+
+
+<script>
+/* ------------------ ANALOG CLOCK ------------------- */
+function updateClock() {
+  const now = new Date();
+
+  const sec = now.getSeconds();
+  const min = now.getMinutes();
+  const hr = now.getHours();
+
+  const secDeg = sec * 6;
+  const minDeg = min * 6 + sec * 0.1;
+  const hrDeg = hr * 30 + min * 0.5;
+
+  document.getElementById("second-hand").style.transform = `rotate(${secDeg}deg)`;
+  document.getElementById("minute-hand").style.transform = `rotate(${minDeg}deg)`;
+  document.getElementById("hour-hand").style.transform = `rotate(${hrDeg}deg)`;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ------------------ STOPWATCH ------------------- */
+
+let ms = 0, sec = 0, min = 0;
+let swInterval = null;
+let running = false;
+
+function format() {
+  let m = min < 10 ? "0"+min : min;
+  let s = sec < 10 ? "0"+sec : sec;
+  let ms_str = ms < 10 ? "0"+ms : ms;
+  return `${m}:${s}:${ms_str}`;
+}
+
+function updateSW() {
+  ms++;
+  if (ms === 100) { ms = 0; sec++; }
+  if (sec === 60) { sec = 0; min++; }
+
+  document.getElementById("sw-display").innerText = format();
+}
+
+function startSW() {
+  if (!running) {
+    running = true;
+    swInterval = setInterval(updateSW, 10);
+  }
+}
+
+function stopSW() {
+  running = false;
+  clearInterval(swInterval);
+}
+
+function resetSW() {
+  stopSW();
+  ms = sec = min = 0;
+  document.getElementById("sw-display").innerText = "00:00:00";
+  document.getElementById("lap-list").innerHTML = "";
+}
+
+function lapSW() {
+  if (!running) return;
+
+  const lapDiv = document.createElement("div");
+  lapDiv.className = "lap-item";
+  lapDiv.innerText = "Lap: " + format();
+
+  document.getElementById("lap-list").prepend(lapDiv);
+}
+
+</script>
+
+</body>
+</html>
